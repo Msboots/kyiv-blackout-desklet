@@ -1,0 +1,31 @@
+{
+    "group": {
+        "type": "entry",
+        "default": "",
+        "description": "Очередь отключений (например 3.1)",
+        "tooltip": "Свою очередь можно узнать по адресу на сайте YASNO или ДТЭК"
+    },
+    "size": {
+        "type": "spinbutton",
+        "default": 200,
+        "min": 140,
+        "max": 400,
+        "step": 10,
+        "units": "px",
+        "description": "Ширина виджета"
+    },
+    "interval": {
+        "type": "spinbutton",
+        "default": 10,
+        "min": 5,
+        "max": 120,
+        "step": 5,
+        "units": "мин",
+        "description": "Как часто запрашивать график"
+    },
+    "pinned": {
+        "type": "checkbox",
+        "default": false,
+        "description": "Всегда показывать список отключений (то же делает клик по виджету)"
+    }
+}

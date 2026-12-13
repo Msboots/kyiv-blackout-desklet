@@ -1,0 +1,32 @@
+const { GLib } = imports.gi;
+const ByteArray = imports.byteArray;
+let src = ByteArray.toString(GLib.file_get_contents(ARGV[0] || "blackout-ring@mrboot/schedule.js")[1]);
+let m = { exports: {} }; new Function("module", src)(m); const S = m.exports;
+let n = 0, bad = 0;
+const eq = (name, a, b) => { n++; a = JSON.stringify(a); b = JSON.stringify(b); if (a !== b) { bad++; print(`FAIL ${name}: ${a} != ${b}`); } };
+const sl = (...x) => x.map(([start, end, off]) => ({ start, end, type: off ? "Definite" : "NotPlanned" }));
+const mk = (ts, t2, st1 = "ScheduleApplies", st2 = "WaitingForSchedule") => S.parseSchedule(JSON.stringify({ "3.1": {
+  today: { slots: ts, date: "2026-12-12T00:00:00+02:00", status: st1 },
+  tomorrow: { slots: t2, date: "2026-12-13T00:00:00+02:00", status: st2 }, updatedOn: "2026-12-12T13:45:01+00:00" } }), "3.1");
+const at = (d, h, mi) => new Date(2026, 11, d, h, mi).getTime();
+const real = sl([0,120,1],[120,510,0],[510,810,1],[810,1050,0],[1050,1440,1]);
+let a = mk(real, []);
+eq("свет есть", S.currentState(a, at(12,16,24)), { off: false, until: at(12,17,30), exact: true });
+eq("нет света", S.currentState(a, at(12,8,30)), { off: true, until: at(12,13,30), exact: true });
+eq("граница конца", S.currentState(a, at(12,13,30)).off, false);
+eq("до полуночи, завтра неизвестно", S.currentState(a, at(12,20,0)), { off: true, until: at(13,0,0), exact: false });
+let b = mk(real, sl([0,180,1],[180,1440,0]), "ScheduleApplies", "ScheduleApplies");
+eq("через полночь", S.currentState(b, at(12,20,0)), { off: true, until: at(13,3,0), exact: true });
+eq("после полуночи по кэшу", S.currentState(b, at(13,1,0)), { off: true, until: at(13,3,0), exact: true });
+eq("устаревший кэш", S.currentState(b, at(14,1,0)), null);
+eq("экстренные", S.currentState(mk(real, [], "EmergencyShutdowns"), at(12,9,0)), null);
+eq("экстренные текст", S.describeDay(S.dayOf(mk(real, [], "EmergencyShutdowns"), at(12,9,0), 0)).length, 2);
+eq("список", S.describeDay(S.dayOf(a, at(12,9,0), 0)), ["00:00 – 02:00","08:30 – 13:30","17:30 – 24:00"]);
+eq("завтра нет", S.describeDay(S.dayOf(a, at(12,9,0), 1)), ["ещё нет"]);
+let c = mk(sl([0,1440,0]), []);
+eq("без отключений", S.describeDay(S.dayOf(c, at(12,9,0), 0)), ["без отключений"]);
+eq("без отключений до конца", S.currentState(c, at(12,9,0)), { off: false, until: at(13,0,0), exact: false });
+eq("мусор", S.parseSchedule("<html>", "3.1"), null);
+eq("нет очереди", S.parseSchedule("{}", "3.1"), null);
+eq("формат", [S.formatLeft(66*60000), S.formatLeft(5*60000)], ["1 ч 06 мин", "5 мин"]);
+print(`${n - bad}/${n} ok`);

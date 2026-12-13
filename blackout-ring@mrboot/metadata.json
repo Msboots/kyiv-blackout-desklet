@@ -1,0 +1,14 @@
+{
+    "uuid": "blackout-ring@mrboot",
+    "name": "Отключения света",
+    "description": "График плановых отключений света в Киеве по очереди (данные YASNO): кольцо на сутки, что сейчас и до какого времени",
+    "icon": "weather-storm",
+    "version": "1.0",
+    "max-instances": "3",
+    "prevent-decorations": true,
+    "url": "https://github.com/Msboots/kyiv-blackout-desklet",
+    "cinnamon-version": [
+        "6.4",
+        "6.6"
+    ]
+}
